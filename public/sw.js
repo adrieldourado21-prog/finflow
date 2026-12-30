@@ -1,5 +1,5 @@
 // FinFlow PWA — cache do app shell; dados vêm do Firestore (sem cache aqui).
-const CACHE = 'finflow-v1';
+const CACHE = 'finflow-v2';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png'];
 
