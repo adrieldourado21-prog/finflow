@@ -6,13 +6,15 @@ Controle de vencimentos para escritório de contabilidade (setor societário): c
 
 PWA (app instalável) de página única (`index.html`), sem etapa de build,
 conectado ao Firebase (Cloud Firestore + login com Google) e publicado no
-Firebase Hosting: https://finflow-e33a1.web.app
+GitHub Pages: https://adrieldourado21-prog.github.io/finflow/
+(repositório público; os dados ficam no Firebase e só a conta Google do
+dono acessa)
 
 No celular, abra o link e toque em **Instalar app** (ou "Adicionar à tela
-inicial") para usar como aplicativo. Para republicar após alterações:
-`firebase deploy --only hosting` (a pasta `public/` é a publicada; copie
-`index.html`, `firebase-config.js`, `manifest.json`, `sw.js` e `icons/`
-para ela antes).
+inicial") para usar como aplicativo. Para republicar após alterações,
+envie os arquivos para a branch `main` deste repositório (Pages: branch
+`main`, pasta raiz). A pasta `public/` guarda uma cópia pronta para
+Firebase Hosting, se um dia migrar.
 
 ## Dados e acesso
 

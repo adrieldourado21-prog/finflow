@@ -6,8 +6,9 @@ Banco de dados: **Cloud Firestore** (modo Native), região **southamerica-east1*
 - Projeto: **FinFlow** (`finflow-e33a1`) — https://console.firebase.google.com/project/finflow-e33a1/overview
 - Firestore: https://console.firebase.google.com/project/finflow-e33a1/firestore/databases/-default-/data
 - App Web: **FinFlow Web** (configuração em `firebase-config.js`)
-- Hosting/PWA: https://finflow-e33a1.web.app (pasta `public/`, instalável
-  no celular; login somente com o Google do dono)
+- PWA online: https://adrieldourado21-prog.github.io/finflow/ (GitHub
+  Pages, instalável no celular; login somente com o Google do dono;
+  domínio `adrieldourado21-prog.github.io` já autorizado no Authentication)
 - Authentication: login **somente com Google**; por enquanto apenas `adrieldourado21@gmail.com` tem acesso (Administrador)
 - Regras de `firestore.rules` publicadas no console em 2026-12-30
   (somente a conta dona do projeto tem acesso)
