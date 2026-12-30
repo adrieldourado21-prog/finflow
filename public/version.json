@@ -1,0 +1,10 @@
+{
+  "version": "1.3.0",
+  "date": "2026-12-30",
+  "notes": [
+    "Funciona offline: abre sem internet e sincroniza os dados com a nuvem quando a conexão voltar",
+    "Indicador de status: online, offline ou sincronizando",
+    "Aviso na tela quando sair atualização, com o que mudou e botão para atualizar",
+    "Login e painel em preto AMOLED, com opção de trocar para o tema claro"
+  ]
+}

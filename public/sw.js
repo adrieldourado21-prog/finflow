@@ -1,6 +1,6 @@
 // FinFlow PWA — funciona offline: shell e bibliotecas em cache;
 // dados do Firestore com persistência local (sincroniza ao voltar a internet).
-const CACHE = 'finflow-v3';
+const CACHE = 'finflow-v4';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
@@ -14,7 +14,6 @@ self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
       .then((c) => Promise.allSettled(SHELL.map((u) => c.add(u))))
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -52,4 +51,9 @@ self.addEventListener('fetch', (e) => {
       }))
     );
   }
+});
+
+// Ativa a nova versão só quando o usuário toca em "Atualizar" no aviso.
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
