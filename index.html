@@ -602,7 +602,7 @@ function lista(col){
     if(col==='certificados'||col==='licencas')o.st=x.validade?stExp(x.validade):{k:'neutral',t:'Sem data',d:null};
     if(col==='honorarios')o.st=x.vencimento?stFee(x):{k:'neutral',t:'Sem data',d:null};
     if(col==='obrigacoes')o.st=x.vencimento?stObr(x):{k:'neutral',t:'Sem data',d:null};
-    o.txt=[x.clienteId?cliName(x.clienteId):'',x.nome,x.tipo,x.titular,x.orgao,x.doc,x.contato,x.regime,x.competencia].join(' ');return o});
+    o.txt=[x.clienteId?cliName(x.clienteId):'',x.nome,x.nomeFantasia,x.tipo,x.titular,x.orgao,x.doc,x.contato,x.regime,x.competencia].join(' ');return o});
   rows=rows.filter(function(o){return matchQ(o.txt)});
   var chipsDef=(col==='honorarios'||col==='obrigacoes')?[['todos','Todos',null],['atraso','Em atraso',['crit']],['avencer','A vencer',['serious','neutral']],['pagos',col==='obrigacoes'?'Concluídas':'Pagos',['paid']]]
     :(col==='clientes'?null:[['todos','Todos',null],['venc','Vencidos',['crit']],['urg','Urgentes',['serious']],['aten','Atenção',['warn']],['ok','Em dia',['good']]]);
@@ -646,7 +646,7 @@ function lista(col){
     var items=agendaItems();
     body=rows.map(function(o){var x=o.x,mine=items.filter(function(i){var src=S[i.col].find(function(z){return z.id===i.id});return src&&src.clienteId===x.id});
       var st=mine.some(function(i){return i.st.d<0})?{k:'crit',t:pl(mine.filter(function(i){return i.st.d<0}).length,'vencido','vencidos')}:mine.some(function(i){return i.st.d<=30})?{k:'warn',t:pl(mine.filter(function(i){return i.st.d<=30}).length,'a vencer','a vencer')}:{k:'good',t:'Em dia'};
-      return '<tr><td><b>'+esc(x.nome)+'</b><span class="cell-sub">'+esc(x.regime||'')+'</span></td><td class="mono">'+esc(x.doc||'—')+'</td><td class="dim">'+esc(x.contato||'—')+(x.telefone?'<span class="cell-sub">'+esc(x.telefone)+'</span>':'')+'</td><td class="num">'+(fee(x).honorario?money(fee(x).honorario)+'<span class="cell-sub">todo dia '+(fee(x).diaVenc||10)+'</span>':'—')+'</td><td>'+pill(st)+'</td><td class="acts-cell">'+ed(x)+'</td></tr>'})}
+      return '<tr><td><b>'+esc(x.nome)+'</b><span class="cell-sub">'+esc([x.nomeFantasia,x.regime].filter(Boolean).join(' · '))+'</span></td><td class="mono">'+esc(x.doc||'—')+'</td><td class="dim">'+esc(x.contato||'—')+(x.telefone?'<span class="cell-sub">'+esc(x.telefone)+'</span>':'')+'</td><td class="num">'+(fee(x).honorario?money(fee(x).honorario)+'<span class="cell-sub">todo dia '+(fee(x).diaVenc||10)+'</span>':'—')+'</td><td>'+pill(st)+'</td><td class="acts-cell">'+ed(x)+'</td></tr>'})}
   h+='<div class="tablewrap"><table><thead><tr>'+head.map(function(t,i){return '<th'+((col==='honorarios'&&i===2)||(col==='clientes'&&i===3)?' class="num"':'')+'>'+t+'</th>'}).join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table></div></section>';
   return h}
 
@@ -731,7 +731,7 @@ function cfgPreview(k){var ta=$('#m_'+k),pv=$('#pv_'+k);if(!ta||!pv)return;var o
 var OBRS=['DAM - Alvará de Funcionamento','DAM - Taxa municipal','DAS (Simples Nacional)','DAS (MEI)','DCTF','DCTFWeb','EFD-Contribuições','EFD ICMS/IPI','SPED Contábil (ECD)','ECF','DEFIS','DIRF','EFD-Reinf','eSocial','FGTS','GPS (INSS)','DARF PIS/COFINS','DARF IRPJ/CSLL','ISS'];
 var SCHEMA={
   equipe:{one:'usuário',fields:[['nome','Nome','text',{req:1}],['email','E-mail da conta','email',{req:1}],['nivel','Nível de acesso','select',{req:1,opts:['Consulta','Operador','Administrador']}],['status','Situação do convite','select',{opts:['Convite pendente','Ativo','Acesso removido']}],['obs','Observações','text',{full:1}]]},
-  clientes:{one:'cliente',fields:[['nome','Nome ou razão social','text',{req:1,full:1}],['doc','CNPJ ou CPF','text'],['regime','Regime tributário','select',{opts:['Simples Nacional','MEI','Lucro Presumido','Lucro Real']}],['contato','Responsável','text'],['telefone','WhatsApp (com DDD)','text',{hint:'Usado para abrir a conversa com a mensagem pronta.'}],['honorario','Honorário mensal (R$)','number',{step:'0.01',min:0}],['diaVenc','Dia do vencimento','number',{min:1,max:31}]]},
+  clientes:{one:'cliente',fields:[['nome','Nome ou razão social','text',{req:1,full:1}],['nomeFantasia','Nome fantasia','text',{full:1}],['doc','CNPJ ou CPF','text'],['regime','Regime tributário','select',{opts:['Simples Nacional','MEI','Lucro Presumido','Lucro Real']}],['contato','Responsável','text'],['telefone','WhatsApp (com DDD)','text',{hint:'Usado para abrir a conversa com a mensagem pronta.'}],['honorario','Honorário mensal (R$)','number',{step:'0.01',min:0}],['diaVenc','Dia do vencimento','number',{min:1,max:31}]]},
   obrigacoes:{one:'obrigação',fields:[['clienteId','Cliente','client',{req:1,full:1}],['nome','Obrigação','text',{req:1,list:OBRS}],['competencia','Competência','month',{req:1}],['vencimento','Vencimento','date',{req:1}],['concluidoEm','Concluída em','date',{hint:'Deixe vazio enquanto estiver pendente.'}],['obs','Observações','text',{full:1}]]},
   certificados:{one:'certificado',fields:[['clienteId','Cliente','client',{req:1,full:1}],['tipo','Tipo','select',{opts:['e-CNPJ A1','e-CNPJ A3','e-CPF A1','e-CPF A3']}],['titular','Titular','text'],['validade','Validade','date',{req:1}],['obs','Observações','text',{full:1}]]},
   licencas:{one:'licença',fields:[['clienteId','Cliente','client',{req:1,full:1}],['nome','Licença ou alvará','text',{req:1,list:function(){return cfgLic().map(function(t){return t.nome})}}],['orgao','Órgão emissor','text'],['validade','Vencimento','date',{req:1}],['obs','Observações','text',{full:1}]]},
@@ -831,7 +831,7 @@ function concluir(id,repetir){var o0=S.obrigacoes.find(function(z){return z.id==
   chunked(tasks,1).then(function(){toast(repetir?'Concluída. Próxima criada para '+compLabel(nextComp(o0.competencia))+'.':'Obrigação concluída.')}).catch(fail)}
 
 var CSVC={
-  clientes:[['Cliente',function(x){return x.nome}],['CNPJ/CPF',function(x){return x.doc}],['Regime',function(x){return x.regime}],['Responsável',function(x){return x.contato}],['WhatsApp',function(x){return x.telefone}],['Honorário mensal',function(x){return fee(x).honorario}],['Dia do vencimento',function(x){return fee(x).diaVenc}]],
+  clientes:[['Cliente',function(x){return x.nome}],['Nome fantasia',function(x){return x.nomeFantasia}],['CNPJ/CPF',function(x){return x.doc}],['Regime',function(x){return x.regime}],['Responsável',function(x){return x.contato}],['WhatsApp',function(x){return x.telefone}],['Honorário mensal',function(x){return fee(x).honorario}],['Dia do vencimento',function(x){return fee(x).diaVenc}]],
   certificados:[['Cliente',function(x){return cliName(x.clienteId)}],['Tipo',function(x){return x.tipo}],['Titular',function(x){return x.titular}],['Validade',function(x){return fmtDate(x.validade)}],['Situação',function(x){return x.validade?stExp(x.validade).t:''}]],
   licencas:[['Cliente',function(x){return cliName(x.clienteId)}],['Licença',function(x){return x.nome}],['Órgão',function(x){return x.orgao}],['Vencimento',function(x){return fmtDate(x.validade)}],['Situação',function(x){return x.validade?stExp(x.validade).t:''}]],
   obrigacoes:[['Cliente',function(x){return cliName(x.clienteId)}],['Obrigação',function(x){return x.nome}],['Competência',function(x){return compLabel(x.competencia)}],['Vencimento',function(x){return fmtDate(x.vencimento)}],['Concluída em',function(x){return x.concluidoEm?fmtDate(x.concluidoEm):''}],['Situação',function(x){return x.vencimento?stObr(x).t:''}]],
@@ -864,7 +864,7 @@ function rDias(x,st){return st&&st.d!=null?st.d:null}
 function rSit(x,st){return st?st.t:null}
 var REPS={
   clientes:{label:'Cadastro de clientes',date:null,cols:function(fin){
-    var c=[['Cliente','text',34,rTxt('nome')],['CNPJ/CPF','text',20,rTxt('doc')],['Regime','text',18,rTxt('regime')],['Responsável','text',22,rTxt('contato')],['WhatsApp','text',16,rTxt('telefone')]];
+    var c=[['Cliente','text',34,rTxt('nome')],['Nome fantasia','text',26,rTxt('nomeFantasia')],['CNPJ/CPF','text',20,rTxt('doc')],['Regime','text',18,rTxt('regime')],['Responsável','text',22,rTxt('contato')],['WhatsApp','text',16,rTxt('telefone')]];
     if(fin){c.push(['Honorário mensal','money',16,function(x){var v=fee(x).honorario;return v?+v:null}]);c.push(['Dia do vencimento','int',12,function(x){var v=fee(x).diaVenc;return v?+v:null}])}
     return c}},
   certificados:{label:'Certificados digitais',date:'validade',status:function(x){return x.validade?stExp(x.validade):NOSD},stOpts:EXPOPT,order:ORDEXP,cols:function(){
@@ -1242,7 +1242,7 @@ if(!startFirebase()){
 <button id="pwaInstall" type="button" hidden style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9999;background:#0b3b54;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer">Instalar app</button>
 <script>
 (function(){
-  var APP_VERSION='1.3.0';
+  var APP_VERSION='1.4.0';
   var vEl=document.getElementById('appVersion');if(vEl)vEl.textContent='FinFlow v'+APP_VERSION;
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
     window.addEventListener('load',function(){

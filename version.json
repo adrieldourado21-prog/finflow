@@ -1,10 +1,7 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "date": "2026-12-30",
   "notes": [
-    "Funciona offline: abre sem internet e sincroniza os dados com a nuvem quando a conexão voltar",
-    "Indicador de status: online, offline ou sincronizando",
-    "Aviso na tela quando sair atualização, com o que mudou e botão para atualizar",
-    "Login e painel em preto AMOLED, com opção de trocar para o tema claro"
+    "Novo campo Nome fantasia no cadastro de cliente (aparece na lista, na busca, no CSV e nos relatórios)"
   ]
 }
