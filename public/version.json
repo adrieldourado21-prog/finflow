@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "date": "2026-12-30",
   "notes": [
-    "Novo campo Nome fantasia no cadastro de cliente (aparece na lista, na busca, no CSV e nos relatórios)"
+    "Relatório de obrigações acessórias agora tem filtro por obrigação (ex.: DAS, DCTFWeb, DAM), além de cliente, período e situação"
   ]
 }

@@ -1,6 +1,6 @@
 // FinFlow PWA — funciona offline: shell e bibliotecas em cache;
 // dados do Firestore com persistência local (sincroniza ao voltar a internet).
-const CACHE = 'finflow-v5';
+const CACHE = 'finflow-v6';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',

@@ -370,7 +370,7 @@ var ME={id:null,name:'',avatar:'',role:'admin',canWrite:true,isAdmin:true,isOwne
 var ROLES={consulta:'Consulta',operador:'Operador',admin:'Administrador'};
 var view='painel',q='',agK='todos',agH='',agMore=false,stF={certificados:'todos',licencas:'todos',obrigacoes:'todos',honorarios:'todos'};
 var LS='radar-prazos-v1';
-var R={type:'licencas',per:'atencao',from:'',to:'',cli:'',st:'todos',regime:'',orgao:'',office:''};
+var R={type:'licencas',per:'atencao',from:'',to:'',cli:'',st:'todos',regime:'',orgao:'',obrigacao:'',office:''};
 try{R.office=localStorage.getItem(LS+'-office')||''}catch(e){}
 
 /* ---------- datas e formatos ---------- */
@@ -902,6 +902,7 @@ function repRows(){var type=R.type,def=REPS[type],out=[],rng=def.date?repRange()
     if(R.cli&&(type==='clientes'?x.id:x.clienteId)!==R.cli)return;
     if(type==='clientes'&&R.regime&&x.regime!==R.regime)return;
     if(type==='licencas'&&R.orgao){var og=String(x.orgao||'').trim().toLowerCase();if(R.orgao==='__none'?og!=='':og!==R.orgao.toLowerCase())return}
+    if(type==='obrigacoes'&&R.obrigacao){var ob=String(x.nome||'').trim().toLowerCase();if(R.obrigacao==='__none'?ob!=='':ob!==R.obrigacao.toLowerCase())return}
     var st=def.status?def.status(x):null;
     if(def.date){var dt=x[def.date];
       if(rng){if(!dt)return;if(rng[0]&&dt<rng[0])return;if(rng[1]&&dt>rng[1])return}
@@ -927,6 +928,7 @@ function buildRep(){var fin=ME.role!=='consulta',type=R.type,def=REPS[type],cols
   if(def.stOpts&&R.st!=='todos'){var so=def.stOpts.find(function(o){return o[0]===R.st});if(so)f.push('Situação: '+so[1])}
   if(type==='clientes'&&R.regime)f.push('Regime: '+R.regime);
   if(type==='licencas'&&R.orgao)f.push('Órgão emissor: '+(R.orgao==='__none'?'não informado':R.orgao));
+  if(type==='obrigacoes'&&R.obrigacao)f.push('Obrigação: '+(R.obrigacao==='__none'?'não informada':R.obrigacao));
   if(f.length)lines.push('Filtros: '+f.join(' · '));
   lines.push(summaryLine(type,rows));
   var types=cols.map(function(c){return c[1]});
@@ -1025,6 +1027,9 @@ function previewHtml(rep){
 function orgaoList(){var seen={},out=[];S.licencas.map(function(x){return x.orgao}).concat(cfgLic().map(function(t){return t.orgao})).forEach(function(o){o=String(o||'').trim();var k=o.toLowerCase();if(o&&!seen[k]){seen[k]=1;out.push(o)}});
   if(R.orgao&&R.orgao!=='__none'&&!seen[R.orgao.toLowerCase()])out.push(R.orgao);
   return out.sort(function(a,b){return a.localeCompare(b)})}
+function obrigacaoList(){var seen={},out=[];S.obrigacoes.map(function(x){return x.nome}).concat(typeof OBRS!=='undefined'?OBRS:[]).forEach(function(o){o=String(o||'').trim();var k=o.toLowerCase();if(o&&!seen[k]){seen[k]=1;out.push(o)}});
+  if(R.obrigacao&&R.obrigacao!=='__none'&&!seen[R.obrigacao.toLowerCase()])out.push(R.obrigacao);
+  return out.sort(function(a,b){return a.localeCompare(b)})}
 function relatorios(){
   var fin=ME.role!=='consulta';
   if(R.type==='honorarios'&&!fin)R.type='licencas';
@@ -1038,6 +1043,7 @@ function relatorios(){
   h+='<div class="f"><label for="r_cli">Cliente</label><select id="r_cli" data-rep="cli"><option value="">Todos os clientes</option>'+S.clientes.slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome))}).map(function(c){return opt(c.id,c.nome,R.cli)}).join('')+'</select></div>';
   if(def.stOpts)h+='<div class="f"><label for="r_st">Situação</label><select id="r_st" data-rep="st">'+def.stOpts.map(function(o){return opt(o[0],o[1],R.st)}).join('')+'</select></div>';
   if(R.type==='licencas')h+='<div class="f"><label for="r_orgao">Órgão emissor</label><select id="r_orgao" data-rep="orgao"><option value="">Todos os órgãos</option>'+orgaoList().map(function(o){return opt(o,o,R.orgao)}).join('')+opt('__none','Não informado',R.orgao)+'</select></div>';
+  if(R.type==='obrigacoes')h+='<div class="f"><label for="r_obrigacao">Obrigação</label><select id="r_obrigacao" data-rep="obrigacao"><option value="">Todas as obrigações</option>'+obrigacaoList().map(function(o){return opt(o,o,R.obrigacao)}).join('')+opt('__none','Não informada',R.obrigacao)+'</select></div>';
   if(R.type==='clientes')h+='<div class="f"><label for="r_regime">Regime tributário</label><select id="r_regime" data-rep="regime"><option value="">Todos</option>'+['Simples Nacional','MEI','Lucro Presumido','Lucro Real'].map(function(r){return opt(r,r,R.regime)}).join('')+'</select></div>';
   h+='<div class="f"><label for="r_office">Nome no cabeçalho</label><input id="r_office" data-rep="office" type="text" value="'+esc(R.office)+'" placeholder="'+esc(cfgGeral().escritorio||'Nome do escritório')+'" autocomplete="off"><span class="hint">Deixe vazio para usar o nome definido em Configurações.</span></div></div>';
   var dlb='<button class="btn" data-act="rep-xlsx"><svg class="ic"><use href="#i-down"/></svg>Baixar Excel</button><button class="btn primary" data-act="rep-pdf"><svg class="ic"><use href="#i-down"/></svg>Baixar PDF</button>';
@@ -1242,7 +1248,7 @@ if(!startFirebase()){
 <button id="pwaInstall" type="button" hidden style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9999;background:#0b3b54;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer">Instalar app</button>
 <script>
 (function(){
-  var APP_VERSION='1.4.0';
+  var APP_VERSION='1.5.0';
   var vEl=document.getElementById('appVersion');if(vEl)vEl.textContent='FinFlow v'+APP_VERSION;
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
     window.addEventListener('load',function(){
