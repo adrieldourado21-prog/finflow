@@ -277,7 +277,7 @@ dialog.wide{width:min(1100px,calc(100vw - 32px));overflow:auto}
       <button data-act="nav" data-view="usuarios"><svg class="ic"><use href="#i-lock"/></svg>Acesso e usuários</button>
       <button data-act="nav" data-view="configuracoes"><svg class="ic"><use href="#i-gear"/></svg>Configurações</button>
     </nav>
-    <div class="side-foot"><div class="me" id="me" hidden><img id="meImg" alt="" width="30" height="30"><div><b id="meName"></b><span id="meRole"></span></div></div><button class="btn" id="signOut" type="button" hidden>Sair</button><button class="btn" id="themeToggleSide" type="button">☀️ Tema claro</button><div id="modeNote"></div></div>
+    <div class="side-foot"><div class="me" id="me" hidden><img id="meImg" alt="" width="30" height="30"><div><b id="meName"></b><span id="meRole"></span></div></div><button class="btn" id="signOut" type="button" hidden>Sair</button><button class="btn" id="themeToggleSide" type="button">☀️ Tema claro</button><div id="netStatus" role="status"></div><div id="modeNote"></div></div>
   </aside>
   <main class="main">
     <header class="top">
@@ -345,6 +345,7 @@ dialog.wide{width:min(1100px,calc(100vw - 32px));overflow:auto}
 .auth-note{color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0}
 #authPending p{color:var(--fg2);overflow-wrap:anywhere}
 #signOut{margin:8px 0}
+#netStatus{margin-top:8px;font-weight:600}
 .theme-toggle{position:absolute;top:14px;right:14px;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:600 13px var(--font-body);cursor:pointer}
 .theme-toggle:hover{border-color:var(--accent)}
 #themeToggleSide{margin:8px 0 0;width:100%;justify-content:center}
@@ -1132,8 +1133,12 @@ window.addEventListener('hashchange',function(){var v=location.hash.slice(1);if(
 function allGot(){return COLS.every(function(c){return got[c]})}
 function subscribe(col){
   if((ME.role==='consulta'&&['honorarios','contratos','equipe'].indexOf(col)>=0)||(ME.role==='operador'&&col==='equipe')){S[col]=[];got[col]=true;if(allGot())booted=true;return}
-  db.collection(col).onSnapshot(function(s){S[col]=s.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});got[col]=true;if(allGot())booted=true;sched()},
-    function(e){got[col]=true;if(allGot())booted=true;toast('Não foi possível ler '+col+(e&&e.code?' ('+e.code+')':'')+'.');sched()})}
+  var onSnap=function(s){S[col]=s.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});got[col]=true;if(allGot())booted=true;
+      if(s.metadata){window.__ffPending=window.__ffPending||{};if(s.metadata.hasPendingWrites)window.__ffPending[col]=1;else delete window.__ffPending[col];if(window.__ffNet)window.__ffNet()}
+      sched()};
+  var onErr=function(e){got[col]=true;if(allGot())booted=true;toast('Não foi possível ler '+col+(e&&e.code?' ('+e.code+')':'')+'.');sched()};
+  if(window.__ffFirestore)db.collection(col).onSnapshot({includeMetadataChanges:true},onSnap,onErr);
+  else db.collection(col).onSnapshot(onSnap,onErr)}
 (function(){var v=(location.hash||'').slice(1);if(TITLES[v])view=v})();
 render();
 function useCap(n){try{return(window.claude&&window.claude.use)?window.claude.use(n).catch(function(){return null}):Promise.resolve(null)}catch(e){return Promise.resolve(null)}}
@@ -1164,8 +1169,22 @@ function startFirebase(){
   if(!(window.firebase&&window.FINFLOW_FIREBASE_CONFIG))return false;
   try{if(!firebase.apps.length)firebase.initializeApp(window.FINFLOW_FIREBASE_CONFIG)}catch(e){return false}
   var auth=firebase.auth(),fs=firebase.firestore(),started=false,OWNER_EMAIL='adrieldourado21@gmail.com';
+  window.__ffFirestore=true;
+  fs.enablePersistence({synchronizeTabs:true}).catch(function(e){
+    if(e&&e.code!=='failed-precondition'&&e.code!=='unimplemented')console.warn('Persistência offline indisponível',e);
+  });
   var gate=$('#authGate'),err=$('#authErr'),pend=$('#authPending'),gbtn=$('#authGoogle');
   function showErr(m){err.textContent=m;err.hidden=!m}
+  window.__ffNet=function(){
+    var el=$('#netStatus');if(!el)return;
+    var pend=Object.keys(window.__ffPending||{}).length;
+    if(!navigator.onLine)el.textContent='🔴 Offline — alterações ficam salvas no aparelho';
+    else if(pend)el.textContent='🟡 Sincronizando com a nuvem…';
+    else el.textContent='🟢 Online — dados sincronizados';
+  };
+  window.addEventListener('offline',function(){window.__ffNet();toast('Você está offline. Pode continuar usando; sincroniza quando a internet voltar.')});
+  window.addEventListener('online',function(){window.__ffNet();toast('Internet de volta — sincronizando os dados com a nuvem.')});
+  window.__ffNet();
   function showLogin(){pend.hidden=true;gbtn.hidden=false;$('#authSub').textContent='Entre com sua conta Google para acessar os dados do escritório.';gate.hidden=false}
   function showPending(user,profile,error){
     gbtn.hidden=true;pend.hidden=false;gate.hidden=false;
